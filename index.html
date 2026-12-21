@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#eef1f4">
   <title>Qwixx scoreblad</title>
   <style>
     :root {
@@ -27,7 +27,8 @@
 
     html, body {
       width: 100%;
-      min-height: 100%;
+      height: 100%;
+      min-height: 100dvh;
       margin: 0;
       background: var(--bg);
       color: var(--text);
@@ -35,10 +36,12 @@
     }
 
     body {
+      display: flex;
+      flex-direction: column;
       padding:
-        max(8px, env(safe-area-inset-top))
+        max(6px, env(safe-area-inset-top))
         max(8px, env(safe-area-inset-right))
-        max(8px, env(safe-area-inset-bottom))
+        max(6px, env(safe-area-inset-bottom))
         max(8px, env(safe-area-inset-left));
     }
 
@@ -48,83 +51,39 @@
 
     .app {
       width: 100%;
-      max-width: 900px;
-      margin: 0 auto;
+      flex: 1 1 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     html:fullscreen,
-    body:fullscreen {
-      height: 100%;
-      overflow: hidden;
-    }
-
-    body:fullscreen .app {
-      max-width: none;
-      height: 100%;
-    }
-
-    body:fullscreen .board {
-      flex: 1;
-      min-height: 0;
-    }
-
-    body:fullscreen .row {
-      flex: 1;
-      min-height: 0;
-    }
-
+    body:fullscreen,
     html.fullscreen-fallback,
     body.fullscreen-fallback {
-      height: 100%;
-      overflow: hidden;
-    }
-
-    body.fullscreen-fallback {
-      min-height: calc(100dvh + 1px);
-    }
-
-    body.fullscreen-fallback .app {
-      position: fixed;
-      z-index: 9999;
-      inset: 0;
-      max-width: none;
+      width: 100vw;
       height: 100dvh;
-      overflow: auto;
-      background: var(--bg);
-      padding:
-        max(8px, env(safe-area-inset-top))
-        max(8px, env(safe-area-inset-right))
-        max(8px, env(safe-area-inset-bottom))
-        max(8px, env(safe-area-inset-left));
-    }
-
-    body.fullscreen-fallback .board {
-      flex: 1;
-      min-height: 0;
-    }
-
-    body.fullscreen-fallback .row {
-      flex: 1;
-      min-height: 0;
+      overflow: hidden;
     }
 
     .topbar,
     .bottom-panel,
-    .score-summary {
+    .score-summary,
+    .ranking {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
+      flex-shrink: 0;
     }
 
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
-      padding: 8px;
+      padding: 6px 8px;
     }
 
     h1 {
@@ -150,7 +109,7 @@
 
     .action-btn,
     .count-btn {
-      min-height: 38px;
+      min-height: 36px;
       border: 0;
       border-radius: 8px;
       background: #e8ebef;
@@ -160,11 +119,16 @@
     }
 
     .action-btn {
-      padding: 8px 10px;
+      padding: 6px 10px;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .count-btn {
-      width: 38px;
+      width: 36px;
       padding: 0;
     }
 
@@ -192,6 +156,7 @@
       overflow-x: auto;
       padding: 1px 0;
       scrollbar-width: none;
+      flex-shrink: 0;
     }
 
     .player-list::-webkit-scrollbar {
@@ -201,14 +166,14 @@
     .player-card {
       flex: 1 0 115px;
       min-width: 115px;
-      min-height: 44px;
+      min-height: 40px;
       display: flex;
       align-items: center;
       gap: 5px;
       border: 2px solid transparent;
       border-radius: 10px;
       background: #f1f3f5;
-      padding: 5px 7px;
+      padding: 4px 7px;
       cursor: pointer;
     }
 
@@ -231,24 +196,27 @@
       min-width: 34px;
       border-radius: 999px;
       background: #dde2e7;
-      padding: 3px 6px;
+      padding: 2px 6px;
       text-align: center;
       font-size: 0.82rem;
       font-weight: 900;
     }
 
     .board {
+      flex: 1 1 auto;
+      min-height: 220px;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
     .row {
-      min-height: 58px;
+      flex: 1 1 0;
+      min-height: 44px;
       display: flex;
       gap: 4px;
       border-radius: 11px;
-      padding: 6px;
+      padding: 5px;
     }
 
     .row.red { background: var(--red); }
@@ -259,11 +227,12 @@
     .cell {
       flex: 1 1 0;
       min-width: 0;
-      min-height: 46px;
+      height: 100%;
+      min-height: 36px;
       border: 0;
       border-radius: 7px;
       background: rgba(255, 255, 255, 0.96);
-      font-size: clamp(0.9rem, 3.5vw, 1.3rem);
+      font-size: clamp(0.95rem, 3.2vw, 1.45rem);
       font-weight: 900;
       cursor: pointer;
       touch-action: manipulation;
@@ -307,7 +276,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px;
+      padding: 6px 8px;
     }
 
     .penalty-list {
@@ -315,13 +284,13 @@
     }
 
     .penalty-box {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border: 2px solid #4b5158;
       border-radius: 7px;
       background: #fff;
       color: #17191c;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 900;
       cursor: pointer;
     }
@@ -334,7 +303,7 @@
     .score-summary {
       justify-content: space-between;
       flex-wrap: wrap;
-      padding: 8px 10px;
+      padding: 6px 10px;
     }
 
     .color-scores {
@@ -345,32 +314,31 @@
       min-width: 54px;
       border-radius: 8px;
       background: #edf0f3;
-      padding: 5px 7px;
+      padding: 4px 7px;
       text-align: center;
     }
 
     .color-score b {
       display: block;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
 
     .total {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 900;
     }
 
     .ranking {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
       padding: 8px 10px;
+      max-height: 28dvh;
+      overflow-y: auto;
     }
 
     .ranking-row {
       display: flex;
       justify-content: space-between;
       border-top: 1px solid #eceff2;
-      padding: 5px 0;
+      padding: 4px 0;
     }
 
     .ranking-row:first-child {
@@ -378,22 +346,10 @@
     }
 
     @media (max-width: 620px) {
-      body { padding: 4px; }
-      .app { gap: 5px; }
-      .topbar { align-items: flex-start; }
-      h1 { width: 100%; }
-      .topbar { flex-wrap: wrap; }
-      .row { min-height: 50px; gap: 2px; padding: 4px; }
-      .cell { min-height: 42px; border-radius: 5px; }
+      .row { gap: 2px; padding: 4px; }
+      .cell { border-radius: 5px; }
       .cell.lock { flex-basis: 42px; }
       .player-card { flex-basis: 105px; min-width: 105px; }
-    }
-
-    @media (orientation: landscape) and (max-height: 500px) {
-      .row { min-height: 44px; }
-      .cell { min-height: 36px; }
-      .player-card { min-height: 38px; }
-      .bottom-panel { padding: 5px 8px; }
     }
   </style>
 </head>
@@ -443,6 +399,8 @@
         { name: "blue", label: "Blauw", values: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, "X"] }
       ];
       const scores = [0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78];
+
+      let rankingVisible = false;
 
       function freshState() {
         return {
@@ -504,9 +462,7 @@
       function validCell(player, colorName, cellIndex) {
         if (isCellCrossed(player, colorName, cellIndex)) return true;
         if (rowCrosses(player, colorName) === 0) return true;
-
-        const crossedIndexes = player.crosses[colorName];
-        return cellIndex > Math.max(...crossedIndexes);
+        return cellIndex > Math.max(...player.crosses[colorName]);
       }
 
       function canLock(player, colorName) {
@@ -520,7 +476,7 @@
         if (isCellCrossed(player, colorName, cellIndex)) {
           snapshot();
           player.crosses[colorName] = crosses.filter(index => index !== cellIndex);
-        } else if (colorName && cellIndex === 11) {
+        } else if (cellIndex === 11) {
           if (!canLock(player, colorName)) return;
           snapshot();
           crosses.push(cellIndex);
@@ -542,7 +498,6 @@
         for (let i = 0; i < state.playerCount; i++) {
           const card = document.createElement("div");
           card.className = "player-card" + (i === state.activePlayer ? " active" : "");
-          card.dataset.player = String(i);
 
           const input = document.createElement("input");
           input.value = state.players[i].name;
@@ -550,6 +505,7 @@
           input.addEventListener("input", event => {
             state.players[i].name = event.target.value;
             saveState();
+            renderRanking();
           });
 
           const score = document.createElement("span");
@@ -584,16 +540,16 @@
             button.className = "cell";
 
             if (value === "X") {
-              button.className += " lock";
+              button.classList.add("lock");
               button.textContent = "X";
               button.disabled = !canLock(player, color.name);
-              if (button.disabled) button.className += " disabled";
+              if (button.disabled) button.classList.add("disabled");
               button.addEventListener("click", () => toggleCross(color.name, index));
             } else {
-              button.textContent = value;
-              if (isCellCrossed(player, color.name, index)) button.className += " crossed";
+              button.textContent = String(value);
+              if (isCellCrossed(player, color.name, index)) button.classList.add("crossed");
               if (!validCell(player, color.name, index)) {
-                button.className += " disabled";
+                button.classList.add("disabled");
                 button.disabled = true;
               }
               button.addEventListener("click", () => toggleCross(color.name, index));
@@ -627,13 +583,11 @@
           list.appendChild(button);
         }
 
-        document.getElementById("penaltyScore").textContent =
-          `${-player.penalties * 5} punten`;
+        document.getElementById("penaltyScore").textContent = `${-player.penalties * 5} punten`;
       }
 
       function calculateRow(player, colorName) {
-        const count = rowCrosses(player, colorName);
-        return scores[count] || 0;
+        return scores[rowCrosses(player, colorName)] || 0;
       }
 
       function calculateTotal(player) {
@@ -670,12 +624,15 @@
 
       function renderRanking() {
         const ranking = document.getElementById("ranking");
-        ranking.hidden = true;
+        ranking.hidden = !rankingVisible;
         ranking.textContent = "";
 
         const rows = [];
         for (let i = 0; i < state.playerCount; i++) {
-          rows.push({ name: state.players[i].name || `Speler ${i + 1}`, score: calculateTotal(state.players[i]) });
+          rows.push({
+            name: state.players[i].name || `Speler ${i + 1}`,
+            score: calculateTotal(state.players[i])
+          });
         }
         rows.sort((a, b) => b.score - a.score);
 
@@ -720,16 +677,18 @@
       });
 
       document.getElementById("calculateBtn").addEventListener("click", () => {
+        rankingVisible = true;
         renderScores();
         renderRanking();
-        document.getElementById("ranking").hidden = false;
         document.getElementById("ranking").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
 
       document.getElementById("rankingBtn").addEventListener("click", () => {
-        const ranking = document.getElementById("ranking");
-        ranking.hidden = !ranking.hidden;
-        if (!ranking.hidden) ranking.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        rankingVisible = !rankingVisible;
+        renderRanking();
+        if (rankingVisible) {
+          document.getElementById("ranking").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
       });
 
       const fullscreenButton = document.getElementById("fullscreenBtn");
@@ -740,7 +699,6 @@
         document.documentElement.classList.add("fullscreen-fallback");
         document.body.classList.add("fullscreen-fallback");
         fullscreenButton.textContent = "Verlaat volledig scherm";
-        window.scrollTo(0, 1);
       }
 
       function exitFullscreenFallback() {
@@ -748,7 +706,6 @@
         document.documentElement.classList.remove("fullscreen-fallback");
         document.body.classList.remove("fullscreen-fallback");
         fullscreenButton.textContent = "Volledig scherm";
-        window.scrollTo(0, 0);
       }
 
       async function toggleFullscreen() {
@@ -790,11 +747,13 @@
       document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
 
       document.getElementById("newBtn").addEventListener("click", () => {
-        const confirmed = window.confirm("Wil je een nieuw spel starten?");
-        if (!confirmed) return;
+        if (!window.confirm("Wil je een nieuw spel starten?")) return;
         const count = state.playerCount;
+        const names = state.players.map(p => p.name);
         state = freshState();
         state.playerCount = count;
+        state.players.forEach((p, i) => { p.name = names[i] || `Speler ${i + 1}`; });
+        rankingVisible = false;
         saveState();
         render();
       });
