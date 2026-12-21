@@ -55,6 +55,62 @@
       gap: 8px;
     }
 
+    html:fullscreen,
+    body:fullscreen {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body:fullscreen .app {
+      max-width: none;
+      height: 100%;
+    }
+
+    body:fullscreen .board {
+      flex: 1;
+      min-height: 0;
+    }
+
+    body:fullscreen .row {
+      flex: 1;
+      min-height: 0;
+    }
+
+    html.fullscreen-fallback,
+    body.fullscreen-fallback {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body.fullscreen-fallback {
+      min-height: calc(100dvh + 1px);
+    }
+
+    body.fullscreen-fallback .app {
+      position: fixed;
+      z-index: 9999;
+      inset: 0;
+      max-width: none;
+      height: 100dvh;
+      overflow: auto;
+      background: var(--bg);
+      padding:
+        max(8px, env(safe-area-inset-top))
+        max(8px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-left));
+    }
+
+    body.fullscreen-fallback .board {
+      flex: 1;
+      min-height: 0;
+    }
+
+    body.fullscreen-fallback .row {
+      flex: 1;
+      min-height: 0;
+    }
+
     .topbar,
     .bottom-panel,
     .score-summary {
@@ -677,28 +733,61 @@
       });
 
       const fullscreenButton = document.getElementById("fullscreenBtn");
+      let fullscreenFallbackActive = false;
+
+      function enterFullscreenFallback() {
+        fullscreenFallbackActive = true;
+        document.documentElement.classList.add("fullscreen-fallback");
+        document.body.classList.add("fullscreen-fallback");
+        fullscreenButton.textContent = "Verlaat volledig scherm";
+        window.scrollTo(0, 1);
+      }
+
+      function exitFullscreenFallback() {
+        fullscreenFallbackActive = false;
+        document.documentElement.classList.remove("fullscreen-fallback");
+        document.body.classList.remove("fullscreen-fallback");
+        fullscreenButton.textContent = "Volledig scherm";
+        window.scrollTo(0, 0);
+      }
 
       async function toggleFullscreen() {
         try {
-          if (!document.fullscreenElement) {
-            if (document.documentElement.requestFullscreen) {
-              await document.documentElement.requestFullscreen();
-            }
-          } else if (document.exitFullscreen) {
-            await document.exitFullscreen();
+          const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+
+          if (fullscreenFallbackActive) {
+            exitFullscreenFallback();
+            return;
+          }
+
+          if (fullscreenElement) {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            return;
+          }
+
+          if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+          } else if (document.documentElement.webkitRequestFullscreen) {
+            document.documentElement.webkitRequestFullscreen();
+          } else {
+            enterFullscreenFallback();
           }
         } catch (error) {
+          enterFullscreenFallback();
           console.warn("Volledig scherm is niet beschikbaar in deze browser.", error);
         }
       }
 
       fullscreenButton.addEventListener("click", toggleFullscreen);
 
-      document.addEventListener("fullscreenchange", () => {
-        fullscreenButton.textContent = document.fullscreenElement
-          ? "Verlaat volledig scherm"
-          : "Volledig scherm";
-      });
+      function updateFullscreenButton() {
+        const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement) || fullscreenFallbackActive;
+        fullscreenButton.textContent = active ? "Verlaat volledig scherm" : "Volledig scherm";
+      }
+
+      document.addEventListener("fullscreenchange", updateFullscreenButton);
+      document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
 
       document.getElementById("newBtn").addEventListener("click", () => {
         const confirmed = window.confirm("Wil je een nieuw spel starten?");
