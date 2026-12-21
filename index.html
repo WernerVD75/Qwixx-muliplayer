@@ -494,7 +494,6 @@
           input.addEventListener("input", event => {
             state.players[i].name = event.target.value;
             saveState();
-            renderScores();
           });
 
           const score = document.createElement("span");
@@ -611,7 +610,6 @@
 
         summary.appendChild(colorScores);
         summary.appendChild(total);
-        renderPlayers();
       }
 
       function renderRanking() {
