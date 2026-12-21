@@ -93,7 +93,11 @@
       color: #fff;
     }
 
-    .controls { display: flex; gap: 6px; }
+    .controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
 
     button {
       border: none;
@@ -109,11 +113,12 @@
 
     .btn-undo { background: #e0e0e0; color: #222; }
     .btn-calc { background: #2e7d32; color: #fff; }
+    .btn-rank { background: #1565c0; color: #fff; }
     .btn-new  { background: #424242; color: #fff; }
 
     .players-bar {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
       flex-shrink: 0;
       overflow-x: auto;
@@ -121,18 +126,18 @@
 
     .player-tab {
       flex: 1 1 0;
-      min-width: 90px;
+      min-width: 82px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 6px 9px;
+      gap: 5px;
+      padding: 6px 8px;
       border-radius: 8px;
       background: #f2f2f5;
       border: 2px solid transparent;
       cursor: pointer;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .player-tab.active {
@@ -147,13 +152,15 @@
       font: inherit;
       color: inherit;
       width: 100%;
-      min-width: 40px;
+      min-width: 36px;
       padding: 0;
       outline: none;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     .player-badge {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 2px 6px;
       border-radius: 999px;
       background: #e0e0e0;
@@ -349,6 +356,95 @@
     @media (max-width: 700px) and (orientation: portrait) {
       .rotate-notice { display: flex; }
     }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      color: #111;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f4f4f7;
+      font-weight: 700;
+    }
+
+    .rank-row.winner {
+      background: #e8f5e9;
+      border: 2px solid #2e7d32;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-pos {
+      min-width: 34px;
+      text-align: center;
+      font-size: 1.05rem;
+    }
+
+    .rank-breakdown {
+      font-size: 0.76rem;
+      color: #555;
+      font-weight: 600;
+    }
+
+    .rank-pts {
+      font-size: 1.15rem;
+      white-space: nowrap;
+    }
+
+    .btn-close {
+      background: #222;
+      color: #fff;
+      padding: 8px 14px;
+      align-self: flex-end;
+    }
   </style>
 </head>
 <body>
@@ -367,11 +463,13 @@
         <button class="count-btn" data-count="2">2P</button>
         <button class="count-btn" data-count="3">3P</button>
         <button class="count-btn" data-count="4">4P</button>
+        <button class="count-btn" data-count="5">5P</button>
       </div>
     </div>
     <div class="controls">
       <button class="btn-undo" id="btnUndo" disabled>↩ Stap terug</button>
       <button class="btn-calc" id="btnCalc">🧮 Bereken score</button>
+      <button class="btn-rank" id="btnRank">🏆 Rangschikking</button>
       <button class="btn-new" id="btnNew">↻ Nieuw spel</button>
     </div>
   </header>
@@ -411,334 +509,4 @@
   </div>
 
   <div class="hint" id="statusMsg">
-    Kruis van links naar rechts aan. Druk aan het einde op <strong>Bereken score</strong>.
-  </div>
-</div>
-
-<script>
-  const STORAGE_KEY = 'qwixx_multiplayer_v1';
-  const POINTS_TABLE = [0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78];
-  const ROW_CONFIG = [
-    { key: 'red',    nums: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
-    { key: 'yellow', nums: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
-    { key: 'green',  nums: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2] },
-    { key: 'blue',   nums: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2] }
-  ];
-
-  function createEmptyPlayerState() {
-    return {
-      rows: {
-        red:    { crossed: [], locked: false },
-        yellow: { crossed: [], locked: false },
-        green:  { crossed: [], locked: false },
-        blue:   { crossed: [], locked: false }
-      },
-      penalties: 0
-    };
-  }
-
-  function createInitialAppState() {
-    return {
-      playerCount: 2,
-      activeIndex: 0,
-      players: [1, 2, 3, 4].map(n => ({
-        name: `Speler ${n}`,
-        state: createEmptyPlayerState(),
-        history: [],
-        scoresVisible: false
-      }))
-    };
-  }
-
-  function loadAppState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createInitialAppState();
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed.players) || parsed.players.length !== 4) {
-        return createInitialAppState();
-      }
-      return parsed;
-    } catch {
-      return createInitialAppState();
-    }
-  }
-
-  let app = loadAppState();
-
-  function saveAppState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app)); } catch {}
-  }
-
-  function currentPlayer() {
-    return app.players[app.activeIndex];
-  }
-
-  function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
-
-  function saveHistory() {
-    const p = currentPlayer();
-    p.history.push(cloneState(p.state));
-  }
-
-  function hideScores() {
-    const p = currentPlayer();
-    if (p.scoresVisible) p.scoresVisible = false;
-  }
-
-  function computePlayerTotals(p) {
-    const counts = ['red', 'yellow', 'green', 'blue'].map(k =>
-      p.state.rows[k].crossed.length + (p.state.rows[k].locked ? 1 : 0)
-    );
-    const scores = counts.map(c => POINTS_TABLE[c]);
-    const penScore = p.state.penalties * 5;
-    const total = scores.reduce((a, b) => a + b, 0) - penScore;
-    return { scores, penScore, total };
-  }
-
-  function checkEndHint() {
-    const p = currentPlayer();
-    const lockedCount = Object.values(p.state.rows).filter(r => r.locked).length;
-    if (p.state.penalties >= 4 || lockedCount >= 2) {
-      document.getElementById('statusMsg').innerHTML =
-        `Einde bereikt voor <strong>${escapeHtml(p.name)}</strong>! Druk op <strong>Bereken score</strong>.`;
-      return true;
-    }
-    return false;
-  }
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
-
-  function clickNumber(rowKey, index) {
-    const p = currentPlayer();
-    const rowData = p.state.rows[rowKey];
-    if (rowData.locked) return;
-
-    const maxIndex = rowData.crossed.length > 0 ? Math.max(...rowData.crossed) : -1;
-    if (index <= maxIndex) return;
-
-    if (index === 10 && rowData.crossed.length < 5) {
-      document.getElementById('statusMsg').textContent =
-        'Je hebt minstens 5 kruisjes in deze rij nodig om het laatste getal en het slotje aan te kruisen.';
-      return;
-    }
-
-    saveHistory();
-    rowData.crossed.push(index);
-
-    if (index === 10) {
-      rowData.locked = true;
-      document.getElementById('statusMsg').textContent =
-        'Rij gesloten! Het slotje telt mee als een extra kruisje.';
-    } else if (!checkEndHint()) {
-      document.getElementById('statusMsg').innerHTML =
-        'Kruis van links naar rechts aan. Druk aan het einde op <strong>Bereken score</strong>.';
-    }
-
-    checkEndHint();
-    hideScores();
-    saveAppState();
-    render();
-  }
-
-  function toggleRowLock(rowKey) {
-    const p = currentPlayer();
-    const rowData = p.state.rows[rowKey];
-    if (rowData.locked || rowData.crossed.length < 5) return;
-    saveHistory();
-    rowData.locked = true;
-    document.getElementById('statusMsg').textContent =
-      'Rij gesloten (slotje telt als extra kruisje).';
-    checkEndHint();
-    hideScores();
-    saveAppState();
-    render();
-  }
-
-  function clickPenalty(boxIndex) {
-    const p = currentPlayer();
-    if (boxIndex === p.state.penalties && p.state.penalties < 4) {
-      saveHistory();
-      p.state.penalties++;
-      hideScores();
-      if (!checkEndHint()) {
-        document.getElementById('statusMsg').textContent = 'Mislukte worp genoteerd (-5).';
-      }
-      saveAppState();
-      render();
-    }
-  }
-
-  function undo() {
-    const p = currentPlayer();
-    if (p.history.length === 0) return;
-    p.state = p.history.pop();
-    hideScores();
-    document.getElementById('statusMsg').textContent = 'Laatste stap ongedaan gemaakt.';
-    saveAppState();
-    render();
-  }
-
-  function calculateScores() {
-    const activePlayers = app.players.slice(0, app.playerCount);
-    activePlayers.forEach(p => { p.scoresVisible = true; });
-    saveAppState();
-    render();
-
-    const ranking = activePlayers
-      .map(p => ({ name: p.name, total: computePlayerTotals(p).total }))
-      .sort((a, b) => b.total - a.total);
-    const summary = ranking.map(r => `${r.name}: ${r.total}`).join(' · ');
-    document.getElementById('statusMsg').textContent = `Eindstanden — ${summary}`;
-  }
-
-  function newGame() {
-    const hasProgress = app.players.slice(0, app.playerCount).some(p => p.history.length > 0);
-    if (hasProgress && !confirm('Alle scorebladen voor een nieuw spel leegmaken?')) return;
-    app.players.forEach((p, i) => {
-      p.state = createEmptyPlayerState();
-      p.history = [];
-      p.scoresVisible = false;
-      if (!p.name.trim()) p.name = `Speler ${i + 1}`;
-    });
-    app.activeIndex = 0;
-    document.getElementById('statusMsg').textContent =
-      'Nieuw spel gestart! Kruis van links naar rechts aan.';
-    saveAppState();
-    render();
-  }
-
-  function setPlayerCount(count) {
-    app.playerCount = count;
-    if (app.activeIndex >= count) app.activeIndex = 0;
-    saveAppState();
-    render();
-  }
-
-  function renderPlayersBar() {
-    const bar = document.getElementById('playersBar');
-    bar.innerHTML = '';
-
-    for (let i = 0; i < app.playerCount; i++) {
-      const p = app.players[i];
-      const tab = document.createElement('div');
-      tab.className = 'player-tab' + (i === app.activeIndex ? ' active' : '');
-      tab.addEventListener('click', () => {
-        app.activeIndex = i;
-        saveAppState();
-        render();
-      });
-
-      const input = document.createElement('input');
-      input.className = 'player-name';
-      input.value = p.name;
-      input.maxLength = 16;
-      input.addEventListener('click', e => e.stopPropagation());
-      input.addEventListener('input', e => {
-        p.name = e.target.value;
-        saveAppState();
-      });
-
-      const badge = document.createElement('span');
-      badge.className = 'player-badge';
-      badge.textContent = p.scoresVisible ? `${computePlayerTotals(p).total} pt` : '?';
-
-      tab.appendChild(input);
-      tab.appendChild(badge);
-      bar.appendChild(tab);
-    }
-
-    document.querySelectorAll('.count-btn').forEach(btn => {
-      btn.classList.toggle('active', Number(btn.dataset.count) === app.playerCount);
-    });
-  }
-
-  function updateScoreDisplay() {
-    const p = currentPlayer();
-    const ids = ['scoreRed', 'scoreYellow', 'scoreGreen', 'scoreBlue', 'scorePen', 'scoreTotal'];
-    if (!p.scoresVisible) {
-      ids.forEach(id => { document.getElementById(id).textContent = '?'; });
-      return;
-    }
-
-    const { scores, penScore, total } = computePlayerTotals(p);
-    ['scoreRed', 'scoreYellow', 'scoreGreen', 'scoreBlue'].forEach((id, i) => {
-      document.getElementById(id).textContent = scores[i];
-    });
-    document.getElementById('scorePen').textContent = penScore;
-    document.getElementById('scoreTotal').textContent = total;
-  }
-
-  function render() {
-    const p = currentPlayer();
-    document.getElementById('btnUndo').disabled = p.history.length === 0;
-
-    renderPlayersBar();
-
-    const rowsContainer = document.getElementById('rowsContainer');
-    rowsContainer.innerHTML = '';
-
-    ROW_CONFIG.forEach(cfg => {
-      const rowData = p.state.rows[cfg.key];
-      const maxIndex = rowData.crossed.length > 0 ? Math.max(...rowData.crossed) : -1;
-
-      const rowEl = document.createElement('div');
-      rowEl.className = `row ${cfg.key}`;
-
-      cfg.nums.forEach((num, idx) => {
-        const cell = document.createElement('div');
-        cell.className = 'cell';
-        cell.textContent = num;
-
-        const isCrossed = rowData.crossed.includes(idx);
-        const isSkipped = !isCrossed && idx < maxIndex;
-        const isLockedOutLast = !isCrossed && idx === 10 && rowData.crossed.length < 5;
-
-        if (isCrossed) cell.classList.add('crossed');
-        else if (isSkipped || rowData.locked) cell.classList.add('disabled');
-        else if (isLockedOutLast) cell.classList.add('locked-last');
-
-        cell.addEventListener('click', () => clickNumber(cfg.key, idx));
-        rowEl.appendChild(cell);
-      });
-
-      const lockCell = document.createElement('div');
-      lockCell.className = 'cell lock';
-      lockCell.textContent = rowData.locked ? '🔒' : '🔓';
-      if (rowData.locked) lockCell.classList.add('crossed');
-      else if (rowData.crossed.length < 5) lockCell.classList.add('disabled');
-      lockCell.addEventListener('click', () => toggleRowLock(cfg.key));
-      rowEl.appendChild(lockCell);
-
-      rowsContainer.appendChild(rowEl);
-    });
-
-    const penContainer = document.getElementById('penaltyContainer');
-    penContainer.innerHTML = '';
-    for (let i = 0; i < 4; i++) {
-      const box = document.createElement('div');
-      box.className = 'penalty-box';
-      box.textContent = i < p.state.penalties ? '✕' : '';
-      box.addEventListener('click', () => clickPenalty(i));
-      penContainer.appendChild(box);
-    }
-
-    updateScoreDisplay();
-  }
-
-  document.querySelectorAll('.count-btn').forEach(btn => {
-    btn.addEventListener('click', () => setPlayerCount(Number(btn.dataset.count)));
-  });
-  document.getElementById('btnUndo').addEventListener('click', undo);
-  document.getElementById('btnCalc').addEventListener('click', calculateScores);
-  document.getElementById('btnNew').addEventListener('click', newGame);
-
-  render();
-</script>
-
-</body>
-</html>
+    Kruis van links naar rechts aan. Druk aan het
