@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Qwixx">
@@ -11,18 +11,17 @@
     :root {
       --red: #d32f2f;
       --yellow: #fbc02d;
-      --yellow-dark: #b28200;
-      --green: #388e3c;
-      --blue: #1976d2;
-      --bg: #141518;
+      --yellow-dark: #9e7400;
+      --green: #2e7d32;
+      --blue: #1565c0;
+      --bg: #121417;
       --card: #ffffff;
-      --text: #222;
+      --text: #1c1e21;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
     html, body {
@@ -35,7 +34,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-    .board {
+    .app {
       width: 100%;
       min-height: 100dvh;
       background: var(--card);
@@ -46,467 +45,248 @@
         max(10px, env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
-    header {
+    .topbar {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
       gap: 8px;
-      flex-shrink: 0;
-      flex-wrap: wrap;
     }
 
-    .title-group {
+    .brand-group {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    h1 {
+    .brand-group h1 {
       margin: 0;
-      font-size: clamp(1.05rem, 2.2vw, 1.45rem);
-      letter-spacing: 0.5px;
-      color: #111;
+      font-size: 1.25rem;
+      line-height: 1;
     }
 
-    .count-picker {
-      display: flex;
-      gap: 3px;
-      background: #ececef;
+    .segmented {
+      display: inline-flex;
+      background: #e9ecef;
       padding: 2px;
-      border-radius: 7px;
+      border-radius: 8px;
+      gap: 2px;
     }
 
-    .count-btn {
-      padding: 4px 8px;
-      font-size: 0.78rem;
-      border-radius: 5px;
+    .segmented button {
+      border: 0;
       background: transparent;
-      color: #333;
+      color: #222;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 9px;
+      border-radius: 6px;
+      cursor: pointer;
     }
 
-    .count-btn.active {
+    .segmented button.active {
       background: #111;
       color: #fff;
     }
 
-    .controls {
+    .actions {
       display: flex;
-      gap: 6px;
       flex-wrap: wrap;
+      gap: 6px;
     }
 
-    button {
-      border: none;
+    .btn {
+      border: 0;
       border-radius: 8px;
-      padding: 7px 11px;
-      font-size: clamp(0.78rem, 1.5vw, 0.92rem);
+      padding: 8px 12px;
       font-weight: 700;
+      font-size: 0.85rem;
       cursor: pointer;
+      color: #fff;
     }
 
-    button:active:not(:disabled) { transform: scale(0.96); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-undo { background: #e0e0e0; color: #222; }
-    .btn-calc { background: #2e7d32; color: #fff; }
-    .btn-rank { background: #1565c0; color: #fff; }
-    .btn-new  { background: #424242; color: #fff; }
-
-    .players-bar {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-      flex-shrink: 0;
-      overflow-x: auto;
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
-    .player-tab {
-      flex: 1 1 0;
-      min-width: 82px;
+    .btn-undo { background: #dfe3e8; color: #111; }
+    .btn-calc { background: #2e7d32; }
+    .btn-rank { background: #1565c0; }
+    .btn-new  { background: #374151; }
+
+    .players {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 6px;
+    }
+
+    .player-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: #f2f2f5;
+      gap: 6px;
+      background: #f3f4f6;
       border: 2px solid transparent;
+      border-radius: 9px;
+      padding: 6px 8px;
       cursor: pointer;
-      font-weight: 700;
-      font-size: 0.84rem;
     }
 
-    .player-tab.active {
+    .player-card.active {
       background: #fff;
       border-color: #111;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
 
-    .player-name {
-      border: none;
-      background: transparent;
-      font: inherit;
-      color: inherit;
+    .player-card input {
       width: 100%;
-      min-width: 36px;
-      padding: 0;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: #111;
+      font-weight: 700;
+      font-size: 0.88rem;
       outline: none;
-      user-select: text;
-      -webkit-user-select: text;
     }
 
-    .player-badge {
-      font-size: 0.74rem;
-      padding: 2px 6px;
+    .player-score-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: #e5e7eb;
+      color: #111;
       border-radius: 999px;
-      background: #e0e0e0;
-      color: #222;
+      padding: 2px 7px;
       white-space: nowrap;
     }
 
-    .rows {
+    .board-rows {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      flex: 1 1 auto;
-      min-height: 210px;
+      gap: 7px;
     }
 
-    .row {
+    .qwixx-row {
       display: flex;
       align-items: stretch;
-      gap: 4px;
-      padding: 4px 5px;
-      border-radius: 10px;
-      flex: 1 1 0;
-      min-height: 44px;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 11px;
+      min-height: 54px;
     }
 
-    .row.red    { background: var(--red); }
-    .row.yellow { background: var(--yellow); }
-    .row.green  { background: var(--green); }
-    .row.blue   { background: var(--blue); }
+    .qwixx-row.red    { background: var(--red); }
+    .qwixx-row.yellow { background: var(--yellow); }
+    .qwixx-row.green  { background: var(--green); }
+    .qwixx-row.blue   { background: var(--blue); }
 
     .cell {
       flex: 1 1 0;
       min-width: 0;
-      background: rgba(255, 255, 255, 0.95);
+      min-height: 42px;
+      border: 0;
       border-radius: 7px;
-      display: flex;
+      background: rgba(255, 255, 255, 0.96);
+      font-weight: 900;
+      font-size: clamp(0.95rem, 2.3vw, 1.35rem);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: clamp(0.92rem, 2.2vw, 1.32rem);
-      cursor: pointer;
       position: relative;
+      cursor: pointer;
+      padding: 0;
     }
 
-    .row.red .cell    { color: var(--red); }
-    .row.yellow .cell { color: var(--yellow-dark); }
-    .row.green .cell  { color: var(--green); }
-    .row.blue .cell   { color: var(--blue); }
+    .qwixx-row.red .cell    { color: var(--red); }
+    .qwixx-row.yellow .cell { color: var(--yellow-dark); }
+    .qwixx-row.green .cell  { color: var(--green); }
+    .qwixx-row.blue .cell   { color: var(--blue); }
 
     .cell.lock {
-      flex: 0 0 auto;
-      width: clamp(38px, 6vw, 54px);
+      flex: 0 0 46px;
       border-radius: 999px;
-      font-size: clamp(0.95rem, 2vw, 1.25rem);
-      cursor: pointer;
+      font-size: 1.15rem;
     }
 
-    .cell.disabled    { opacity: 0.35; cursor: not-allowed; }
-    .cell.locked-last { opacity: 0.65; cursor: not-allowed; }
+    .cell.disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
 
     .cell.crossed::after {
       content: "✕";
       position: absolute;
-      font-size: clamp(1.25rem, 3vw, 1.9rem);
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.3rem, 3.2vw, 2rem);
       font-weight: 900;
       color: #111;
-      line-height: 1;
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: inherit;
     }
 
-    .info-bar {
+    .bottom-panel {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
-      background: #fafafa;
-      border: 1px solid #e0e0e0;
-      border-radius: 9px;
-      padding: 5px 10px;
-      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8f9fa;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 8px 10px;
     }
 
-    .points-ref {
+    .ref-table {
       display: grid;
-      grid-template-columns: auto repeat(12, 1fr);
+      grid-template-columns: auto repeat(12, minmax(22px, 1fr));
       gap: 2px;
-      font-size: clamp(0.6rem, 1.2vw, 0.76rem);
+      font-size: 0.72rem;
       text-align: center;
-      flex: 1 1 auto;
-      min-width: 0;
+      flex: 1 1 360px;
     }
 
-    .points-ref div {
+    .ref-table div {
       background: #fff;
-      border: 1px solid #ddd;
+      border: 1px solid #d1d5db;
       border-radius: 4px;
-      padding: 2px;
+      padding: 2px 3px;
     }
 
-    .points-ref .label {
+    .ref-table .lbl {
+      background: #e5e7eb;
       font-weight: 700;
-      background: #eee;
-      padding: 2px 6px;
       text-align: left;
+      padding-left: 6px;
     }
 
     .penalties {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 2px;
-      flex-shrink: 0;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .penalties-title {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #444;
-      white-space: nowrap;
-    }
-
-    .penalty-boxes { display: flex; gap: 4px; }
-
-    .penalty-box {
-      width: 26px;
-      height: 26px;
-      border: 2px solid #555;
-      border-radius: 5px;
+    .pen-box {
+      width: 34px;
+      height: 34px;
+      border: 2px solid #374151;
+      border-radius: 6px;
       background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
+      color: #111;
       font-weight: 900;
+      font-size: 1.2rem;
       cursor: pointer;
     }
 
-    .score-area {
+    .score-strip {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 5px 10px;
-      background: #f0f0f0;
-      border-radius: 9px;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .score-box {
-      min-width: 46px;
-      height: 34px;
-      background: #fff;
-      border-radius: 7px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      border: 3px solid #999;
-      padding: 0 6px;
-    }
-
-    .score-box.red    { border-color: var(--red); color: var(--red); }
-    .score-box.yellow { border-color: var(--yellow); color: var(--yellow-dark); }
-    .score-box.green  { border-color: var(--green); color: var(--green); }
-    .score-box.blue   { border-color: var(--blue); color: var(--blue); }
-    .score-box.pen    { border-color: #666; color: #333; }
-    .score-box.total  { border-color: #111; background: #111; color: #fff; min-width: 64px; }
-
-    .op { font-size: 1.05rem; color: #444; }
-
-    .hint {
-      text-align: center;
-      font-size: 0.76rem;
-      color: #666;
-      flex-shrink: 0;
-    }
-
-    .rotate-notice {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 21, 24, 0.96);
-      color: #fff;
-      z-index: 999;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      text-align: center;
-      padding: 24px;
-    }
-
-    @media (max-width: 700px) and (orientation: portrait) {
-      .rotate-notice { display: flex; }
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      background: #fff;
-      color: #111;
-      width: 100%;
-      max-width: 480px;
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .modal-header h2 {
-      margin: 0;
-      font-size: 1.2rem;
-    }
-
-    .rank-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .rank-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #f4f4f7;
-      font-weight: 700;
-    }
-
-    .rank-row.winner {
-      background: #e8f5e9;
-      border: 2px solid #2e7d32;
-    }
-
-    .rank-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .rank-pos {
-      min-width: 34px;
-      text-align: center;
-      font-size: 1.05rem;
-    }
-
-    .rank-breakdown {
-      font-size: 0.76rem;
-      color: #555;
-      font-weight: 600;
-    }
-
-    .rank-pts {
-      font-size: 1.15rem;
-      white-space: nowrap;
-    }
-
-    .btn-close {
-      background: #222;
-      color: #fff;
-      padding: 8px 14px;
-      align-self: flex-end;
-    }
-  </style>
-</head>
-<body>
-
-<div class="rotate-notice">
-  <div style="font-size: 2.6rem;">📱↻</div>
-  <div style="font-size: 1.2rem; font-weight: 700;">Draai je iPhone horizontaal</div>
-  <div style="font-size: 0.92rem; opacity: 0.85;">Qwixx is ingericht op liggende weergave.</div>
-</div>
-
-<div class="board">
-  <header>
-    <div class="title-group">
-      <h1>Qwixx</h1>
-      <div class="count-picker" aria-label="Aantal spelers">
-        <button class="count-btn" data-count="2">2P</button>
-        <button class="count-btn" data-count="3">3P</button>
-        <button class="count-btn" data-count="4">4P</button>
-        <button class="count-btn" data-count="5">5P</button>
-      </div>
-    </div>
-    <div class="controls">
-      <button class="btn-undo" id="btnUndo" disabled>↩ Stap terug</button>
-      <button class="btn-calc" id="btnCalc">🧮 Bereken score</button>
-      <button class="btn-rank" id="btnRank">🏆 Rangschikking</button>
-      <button class="btn-new" id="btnNew">↻ Nieuw spel</button>
-    </div>
-  </header>
-
-  <div class="players-bar" id="playersBar"></div>
-
-  <div class="rows" id="rowsContainer"></div>
-
-  <div class="info-bar">
-    <div class="points-ref">
-      <div class="label">Kruisjes</div>
-      <div>1x</div><div>2x</div><div>3x</div><div>4x</div><div>5x</div><div>6x</div>
-      <div>7x</div><div>8x</div><div>9x</div><div>10x</div><div>11x</div><div>12x</div>
-      <div class="label">Punten</div>
-      <div>1</div><div>3</div><div>6</div><div>10</div><div>15</div><div>21</div>
-      <div>28</div><div>36</div><div>45</div><div>55</div><div>66</div><div>78</div>
-    </div>
-
-    <div class="penalties">
-      <div class="penalties-title">Mislukt: -5</div>
-      <div class="penalty-boxes" id="penaltyContainer"></div>
-    </div>
-  </div>
-
-  <div class="score-area">
-    <div class="score-box red" id="scoreRed">?</div>
-    <span class="op">+</span>
-    <div class="score-box yellow" id="scoreYellow">?</div>
-    <span class="op">+</span>
-    <div class="score-box green" id="scoreGreen">?</div>
-    <span class="op">+</span>
-    <div class="score-box blue" id="scoreBlue">?</div>
-    <span class="op">−</span>
-    <div class="score-box pen" id="scorePen">?</div>
-    <span class="op">=</span>
-    <div class="score-box total" id="scoreTotal">?</div>
-  </div>
-
-  <div class="hint" id="statusMsg">
-    Kruis van links naar rechts aan. Druk aan het
+      justify
