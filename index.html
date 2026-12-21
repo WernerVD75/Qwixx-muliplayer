@@ -122,6 +122,11 @@
       color: #fff;
     }
 
+    .action-btn.fullscreen {
+      background: #1565c0;
+      color: #fff;
+    }
+
     .action-btn.danger {
       background: #8a3030;
       color: #fff;
@@ -346,11 +351,13 @@
         <button class="count-btn" data-count="2">2</button>
         <button class="count-btn" data-count="3">3</button>
         <button class="count-btn" data-count="4">4</button>
+        <button class="count-btn" data-count="5">5</button>
       </div>
       <div class="top-actions">
         <button class="action-btn" id="undoBtn" type="button">↶ Ongedaan</button>
         <button class="action-btn primary" id="calculateBtn" type="button">Bereken</button>
         <button class="action-btn" id="rankingBtn" type="button">Klassement</button>
+        <button class="action-btn fullscreen" id="fullscreenBtn" type="button">Volledig scherm</button>
         <button class="action-btn danger" id="newBtn" type="button">Nieuw</button>
       </div>
     </header>
@@ -389,7 +396,8 @@
             { name: "Speler 1", penalties: 0, crosses: { red: [], yellow: [], green: [], blue: [] } },
             { name: "Speler 2", penalties: 0, crosses: { red: [], yellow: [], green: [], blue: [] } },
             { name: "Speler 3", penalties: 0, crosses: { red: [], yellow: [], green: [], blue: [] } },
-            { name: "Speler 4", penalties: 0, crosses: { red: [], yellow: [], green: [], blue: [] } }
+            { name: "Speler 4", penalties: 0, crosses: { red: [], yellow: [], green: [], blue: [] } },
+            { name: "Speler 5", penalties: 0, crosses: { red: [], yellow: [], green: [], blue: [] } }
           ],
           history: []
         };
@@ -668,6 +676,30 @@
         const ranking = document.getElementById("ranking");
         ranking.hidden = !ranking.hidden;
         if (!ranking.hidden) ranking.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+
+      async function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            if (document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen();
+            }
+          } else if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (error) {
+          console.warn("Volledig scherm is niet beschikbaar in deze browser.", error);
+        }
+      }
+
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+
+      document.addEventListener("fullscreenchange", () => {
+        fullscreenButton.textContent = document.fullscreenElement
+          ? "Verlaat volledig scherm"
+          : "Volledig scherm";
       });
 
       document.getElementById("newBtn").addEventListener("click", () => {
